@@ -33,6 +33,7 @@ HLSDK=${HLSDK:-$(cd "$ROOT/.." && pwd)/hlsdk}
 BUILD=${BUILD:-/tmp/esf_build_sdk}
 OBJDIR=${OBJDIR:-/tmp/esf_build_obj}
 OUTDIR=${OUTDIR:-$ROOT/esf-build/out}
+OPT=${OPT:--O2}
 
 [ -d "$HLSDK" ] || { echo "ERROR: Half-Life SDK clone not found at '$HLSDK'"; echo "       git clone --depth 1 https://github.com/ValveSoftware/halflife.git <path> and set HLSDK=<path>"; exit 1; }
 command -v python3 >/dev/null || { echo "ERROR: python3 required for SDK header staging"; exit 1; }
