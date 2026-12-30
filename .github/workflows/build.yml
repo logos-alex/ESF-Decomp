@@ -1,0 +1,54 @@
+# Build the recovered ESF server game library on GitHub Actions.
+#
+# Install: copy this file into your ESF-Decomp fork/clone as
+#   .github/workflows/build.yml
+# (keep esf-build/build_game.sh at the repo root as esf-build/build_game.sh),
+# then push — or run it manually from the repo's Actions tab ("Run workflow").
+#
+# Artifacts produced:
+#   esf-hl-dll-win32   -> hl.dll      (drop-in server DLL for Windows)
+#   esf-hl-so-linux32  -> hl_i386.so  (Linux server; also a good early test bed)
+
+name: Build ESF server library
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  win32-hl-dll:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install MinGW-w64 (i686 cross compiler)
+        run: sudo apt-get update && sudo apt-get install -y mingw-w64
+      - name: Checkout ESF-Decomp
+        uses: actions/checkout@v4
+      - name: Clone Half-Life SDK
+        run: git clone --depth 1 https://github.com/ValveSoftware/halflife.git $HOME/hlsdk
+      - name: Build hl.dll
+        run: HLSDK=$HOME/hlsdk ./esf-build/build_game.sh win32
+      - name: Upload hl.dll
+        uses: actions/upload-artifact@v4
+        with:
+          name: esf-hl-dll-win32
+          path: esf-build/out/hl.dll
+          if-no-files-found: error
+
+  linux32-hl-so:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install 32-bit toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-multilib g++-multilib
+      - name: Checkout ESF-Decomp
+        uses: actions/checkout@v4
+      - name: Clone Half-Life SDK
+        run: git clone --depth 1 https://github.com/ValveSoftware/halflife.git $HOME/hlsdk
+      - name: Build hl_i386.so
+        run: HLSDK=$HOME/hlsdk ./esf-build/build_game.sh linux32
+      - name: Upload hl_i386.so
+        uses: actions/upload-artifact@v4
+        with:
+          name: esf-hl-so-linux32
+          path: esf-build/out/hl_i386.so
+          if-no-files-found: error
